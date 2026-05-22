@@ -1,0 +1,5 @@
+# Compiled classes (regenerated from source)
+test-harness/classes/
+
+# Claude Code local settings (personal overrides only)
+.claude/settings.local.json
