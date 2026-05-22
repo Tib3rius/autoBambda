@@ -65,7 +65,7 @@ Method signature context: `AuditResult handleInteraction(Interaction interaction
  * <Why it matters - 1-2 sentences>.
  * Severity: <LEVEL> (<rationale>).
  */
-if (!requestResponse.hasResponse()) {
+if (!requestResponse.hasResponse()) {  // see "Response Guard" snippet
     return AuditResult.auditResult();
 }
 
@@ -82,7 +82,9 @@ if (markerPos >= 0) {
 return AuditResult.auditResult();
 ```
 
-## Active Check Template
+## Active Per-Request Check Template
+
+Runs once per request. No insertion point — build probe requests manually from `requestResponse`.
 
 ```java
 /**
@@ -90,7 +92,75 @@ return AuditResult.auditResult();
  * <Why it matters - 1-2 sentences>.
  * Severity: <LEVEL> (<rationale>).
  */
-if (!requestResponse.hasResponse()) {
+
+// <Build and send probe request(s) using http.sendRequest()>
+var probeRequest = requestResponse.request()
+    .withMethod("<METHOD>")
+    .withPath("<probe_path>")
+    .withBody("<probe_body>");
+var probeRr = http.sendRequest(probeRequest);
+
+if (!probeRr.hasResponse()) {
+    return AuditResult.auditResult();
+}
+
+// <Analysis logic with line comments for non-obvious parts>
+
+// Add response marker to highlight the finding
+var evidence = probeRr;
+int respPos = probeRr.response().toByteArray().indexOf("<finding>", false);
+if (respPos >= 0) {
+    evidence = probeRr.withResponseMarkers(
+        Marker.marker(respPos, respPos + "<finding>".length()));
+}
+
+return AuditResult.auditResult();
+```
+
+## Active Per-Host Check Template
+
+Runs once per host. No insertion point — send probe requests to fixed endpoints on the target host.
+
+```java
+/**
+ * Tests for <what this checks for>.
+ * <Why it matters - 1-2 sentences>.
+ * Severity: <LEVEL> (<rationale>).
+ */
+
+// <Build and send probe request(s) to a fixed endpoint>
+var probeRequest = requestResponse.request()
+    .withMethod("<METHOD>")
+    .withPath("<fixed_endpoint>")
+    .withBody("<probe_body>");
+var probeRr = http.sendRequest(probeRequest);
+
+if (!probeRr.hasResponse()) {
+    return AuditResult.auditResult();
+}
+
+// <Analysis logic with line comments for non-obvious parts>
+
+// Add response marker to highlight the finding
+var evidence = probeRr;
+int respPos = probeRr.response().toByteArray().indexOf("<finding>", false);
+if (respPos >= 0) {
+    evidence = probeRr.withResponseMarkers(
+        Marker.marker(respPos, respPos + "<finding>".length()));
+}
+
+return AuditResult.auditResult();
+```
+
+## Active Per-Insertion-Point Check Template
+
+```java
+/**
+ * Tests for <what this checks for>.
+ * <Why it matters - 1-2 sentences>.
+ * Severity: <LEVEL> (<rationale>).
+ */
+if (!requestResponse.hasResponse()) {  // see "Response Guard" snippet
     return AuditResult.auditResult();
 }
 
@@ -118,7 +188,7 @@ if (respPos >= 0) {
 return AuditResult.auditResult();
 ```
 
-## Active Differential Check Template
+## Active Per-Insertion-Point Differential Check Template
 
 Use this template when detection relies on comparing two or more responses (size, status code, boolean differentials). All relevant request/response pairs must be included as evidence.
 
@@ -128,7 +198,7 @@ Use this template when detection relies on comparing two or more responses (size
  * <Why it matters - 1-2 sentences>.
  * Severity: <LEVEL> (<rationale>).
  */
-if (!requestResponse.hasResponse()) {
+if (!requestResponse.hasResponse()) {  // see "Response Guard" snippet
     return AuditResult.auditResult();
 }
 
@@ -189,7 +259,7 @@ return AuditResult.auditResult(AuditIssue.auditIssue(
  * <Why it matters - 1-2 sentences>.
  * Severity: <LEVEL> (<rationale>).
  */
-if (!requestResponse.hasResponse()) {
+if (!requestResponse.hasResponse()) {  // see "Response Guard" snippet
     return AuditResult.auditResult();
 }
 
@@ -228,4 +298,22 @@ return AuditResult.auditResult(AuditIssue.auditIssue(
     "<Background>",
     "<Remediation background>",
     AuditIssueSeverity.<LEVEL>, requestResponse));
+```
+
+## Snippets
+
+Reusable code blocks to include in bambdas when the specific conditions apply. Do not include a snippet unless the bambda needs it.
+
+### Response Guard
+
+Checks that the base `requestResponse` has a response before accessing response data. Without this guard, calling methods like `requestResponse.response().statusCode()` will fail when no response exists.
+
+**When to use:** The bambda reads data from `requestResponse.response()` — e.g. examining headers, status code, body content, or using the baseline response for differential comparison.
+
+**When to omit:** The bambda never accesses `requestResponse.response()`. This is common in per-host and per-request active checks that build a fresh probe request and only examine the probe's response (which has its own `probeRr.hasResponse()` guard).
+
+```java
+if (!requestResponse.hasResponse()) {
+    return AuditResult.auditResult();
+}
 ```
