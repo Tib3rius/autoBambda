@@ -95,6 +95,25 @@ bash test-bambda.sh bambdas/Injection-Canary.java active req.txt generic-500.txt
 
 If a false positive test fails (i.e., the bambda reports an issue on benign content), the detection logic must be tightened before packaging.
 
+## 2c. Debugging Bambdas
+
+Bambdas can emit debug messages visible in Burp Suite's event log:
+
+```java
+api().logging().raiseDebugEvent("message");
+```
+
+**Do not include debug logging in bambdas by default.** It is a troubleshooting aid for when a bambda behaves unexpectedly in Burp (e.g. never fires, fires on the wrong content, or produces incorrect markers). Add calls temporarily to trace control flow and variable state, then remove them before packaging.
+
+**Example usage:**
+```java
+api().logging().raiseDebugEvent("Status code: " + response.statusCode());
+api().logging().raiseDebugEvent("Header present: " + response.hasHeader("X-Custom"));
+api().logging().raiseDebugEvent("Body length: " + response.body().length());
+```
+
+**When to suggest:** If a user reports that a bambda isn't working as expected in Burp, suggest adding `raiseDebugEvent` calls at key decision points to inspect runtime values. This is particularly useful for issues that don't reproduce in the test harness (e.g. encoding differences, real-world response variations).
+
 ## 3. Run All Harness Tests
 
 If runtime testing keeps failing for no good reason, the following command can be run to determine if the test harness itself is still working.
