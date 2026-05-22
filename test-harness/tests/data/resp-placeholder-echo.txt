@@ -1,0 +1,9 @@
+HTTP/1.1 200 OK
+Content-Type: text/plain
+
+METHOD={{method}}
+PATH={{path}}
+URL={{url}}
+USERAGENT={{header:User-Agent}}
+BODY={{body}}
+PARAM_PAGE={{param:page}}

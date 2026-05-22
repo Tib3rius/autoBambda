@@ -1,0 +1,11 @@
+HTTP/1.1 200 OK
+Content-Type: text/html
+
+<html>
+<body>
+<p>The marker FINDME appears here.</p>
+<p>Another FINDME marker is here too.</p>
+<p>And a third FINDME for good measure.</p>
+<p>Error code: ERR-4042 was logged.</p>
+</body>
+</html>

@@ -1,0 +1,12 @@
+HTTP/1.1 500 Internal Server Error
+Content-Type: text/html
+
+<html>
+<body>
+<h1>Application Error</h1>
+<p>An error occurred while processing your request.</p>
+<p>error: NullPointerException at com.example.App.handle(App.java:42)</p>
+<p>warning: deprecated API usage</p>
+<p>Additional error details: stack overflow in module X</p>
+</body>
+</html>

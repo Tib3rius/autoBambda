@@ -1,0 +1,3 @@
+GET /search?q=hello&lang=en HTTP/1.1
+Host: example.com
+Accept: text/html

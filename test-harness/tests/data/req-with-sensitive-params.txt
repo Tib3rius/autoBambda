@@ -1,0 +1,4 @@
+GET /login?user=admin&password=secret123&remember=true HTTP/1.1
+Host: example.com
+User-Agent: Mozilla/5.0
+

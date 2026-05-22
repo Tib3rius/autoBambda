@@ -1,0 +1,6 @@
+HTTP/1.1 200 OK
+Content-Type: text/html
+Content-Security-Policy: default-src 'self'
+X-Frame-Options: DENY
+
+<html><body>Hello</body></html>

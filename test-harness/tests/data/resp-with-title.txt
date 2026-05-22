@@ -1,0 +1,11 @@
+HTTP/1.1 301 Moved Permanently
+Content-Type: text/html; charset=utf-8
+Location: https://example.com/new-page
+ETag: "abc123"
+
+<html>
+<head><title>Page Moved</title></head>
+<body>
+<p>This page has moved.</p>
+</body>
+</html>

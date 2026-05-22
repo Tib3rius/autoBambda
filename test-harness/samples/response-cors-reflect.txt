@@ -1,0 +1,6 @@
+HTTP/1.1 200 OK
+Content-Type: text/html
+Access-Control-Allow-Origin: {{header:Origin}}
+Access-Control-Allow-Credentials: true
+
+<html><body>Hello</body></html>
